@@ -1,7 +1,7 @@
 name: ddev-drupal-contrib-extras
 
 project_files:
-  - commands/
+  - commands/web/cspell
 
 dependencies:
   - ddev/ddev-drupal-contrib

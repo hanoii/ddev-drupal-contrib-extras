@@ -50,6 +50,11 @@ health_checks() {
   DDEV_DEBUG=true run ddev launch
   assert_success
   assert_output --partial "FULLURL https://${PROJNAME}.ddev.site"
+
+  # The add-on must add its own command without replacing the commands
+  # folder, which would wipe the commands of ddev-drupal-contrib.
+  assert_file_exist .ddev/commands/web/cspell
+  assert_file_exist .ddev/commands/web/phpunit
 }
 
 teardown() {
@@ -72,6 +77,16 @@ teardown() {
   run ddev restart -y
   assert_success
   health_checks
+}
+
+@test "remove keeps other add-ons' commands" {
+  set -eu -o pipefail
+  run ddev add-on get "${DIR}"
+  assert_success
+  run ddev add-on remove ddev-drupal-contrib-extras
+  assert_success
+  assert_file_not_exist .ddev/commands/web/cspell
+  assert_file_exist .ddev/commands/web/phpunit
 }
 
 # bats test_tags=release
